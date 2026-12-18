@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { chavePrevia, urlLeitura } from "@/lib/r2";
+import { chaveCapa, chavePrevia, urlLeitura } from "@/lib/r2";
 import { montarSlides } from "@/lib/slides";
 import { estadoGeral, estadoPartes, separarFeed, versaoAtual, type Conteudo, type Versao } from "@/lib/conteudos";
 import ConteudoUpload from "@/components/ConteudoUpload";
@@ -107,6 +107,7 @@ export default async function ConteudosClientePage({
         : c.tipo === "carrossel"
           ? (slides?.[0]?.url ?? null)
           : await urlLeitura(c.tipo === "video" && atual.previa_ok ? chavePrevia(atual.r2_key) : atual.r2_key),
+      capaUrl: !atual.expirada && c.tipo === "video" ? await urlLeitura(chaveCapa(atual.r2_key)) : null,
       expirada: atual.expirada,
       historico: original.versoes
         .filter((v) => v.decisao === "reprovado" && v.motivo)

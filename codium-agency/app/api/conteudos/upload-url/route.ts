@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@/lib/supabase/server";
 import { chaveR2, validarArquivo, validarCarrossel } from "@/lib/conteudos";
-import { urlUpload } from "@/lib/r2";
+import { chaveCapa, urlUpload } from "@/lib/r2";
 
 export const dynamic = "force-dynamic";
 
@@ -43,5 +43,7 @@ export async function POST(req: Request) {
   if (erro) return NextResponse.json({ erro }, { status: 400 });
 
   const key = chaveR2(clienteId, randomUUID(), mime);
-  return NextResponse.json({ key, url: await urlUpload(key) });
+  // vídeo: junto vem o link para enviar a capa (imagem parada usada nas miniaturas)
+  const capaUrl = mime.startsWith("video/") ? await urlUpload(chaveCapa(key)) : undefined;
+  return NextResponse.json({ key, url: await urlUpload(key), capaUrl });
 }

@@ -54,3 +54,6 @@ export function urlDownload(key: string, nomeArquivo: string) {
 
 /** Chave da prévia leve de um vídeo (gerada pelo servidor). */
 export const chavePrevia = (key: string) => `previa/${key}.mp4`;
+
+/** Chave da capa (imagem parada) de um vídeo: gerada no navegador de quem sobe e enviada junto. */
+export const chaveCapa = (key: string) => `capa/${key}.jpg`;

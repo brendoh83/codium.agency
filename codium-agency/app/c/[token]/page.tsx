@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createPublicClient } from "@/lib/supabase/publico";
-import { chavePrevia, urlDownload, urlLeitura } from "@/lib/r2";
+import { chaveCapa, chavePrevia, urlDownload, urlLeitura } from "@/lib/r2";
 import { comVersoes, estadoGeral, estadoPartes, separarFeed, versaoAtual, type Conteudo, type Versao } from "@/lib/conteudos";
 import FeedCliente, { type ItemFeed } from "@/components/FeedCliente";
 import { montarSlides } from "@/lib/slides";
@@ -58,6 +58,7 @@ export default async function FeedPage({ params }: { params: { token: string } }
       versaoId: atual.id,
       numero: atual.numero,
       url,
+      capaUrl: ativa && c.tipo === "video" ? await urlLeitura(chaveCapa(atual.r2_key)) : null,
       urlBaixar,
       slides,
       diasRestantes,

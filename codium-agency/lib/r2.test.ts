@@ -6,7 +6,12 @@ process.env.R2_ACCESS_KEY_ID = "AKIATESTE";
 process.env.R2_SECRET_ACCESS_KEY = "segredo-de-teste";
 process.env.R2_BUCKET = "bkt";
 
-const { urlUpload, urlLeitura, apagarObjeto } = await import("./r2.ts");
+const { urlUpload, urlLeitura, apagarObjeto, chaveCapa, chavePrevia } = await import("./r2.ts");
+
+test("chaveCapa e chavePrevia ficam em pastas próprias, derivadas da chave do vídeo", () => {
+  assert.equal(chaveCapa("clientes/c1/u.mov"), "capa/clientes/c1/u.mov.jpg");
+  assert.equal(chavePrevia("clientes/c1/u.mov"), "previa/clientes/c1/u.mov.mp4");
+});
 
 test("urlUpload assina PUT com expiração de 900s", async () => {
   const u = new URL(await urlUpload("clientes/c1/arquivo.mp4"));

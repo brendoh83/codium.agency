@@ -10,7 +10,7 @@ import {
   validarArquivo,
   validarCarrossel,
 } from "@/lib/conteudos";
-import { apagarObjeto } from "@/lib/r2";
+import { apagarObjeto, chaveCapa, chavePrevia } from "@/lib/r2";
 import { validarAgendamento, validarLegenda, validarMidiaInstagram } from "@/lib/agendamento";
 import { avisarClienteConteudo } from "@/lib/avisos-servidor";
 
@@ -155,8 +155,10 @@ export async function regerarLink(clienteId: string): Promise<{ erro?: string; t
 
 async function apagarArquivos(keys: string[]) {
   // melhor esforço: se falhar, a regra de 45 dias do bucket apaga depois
-  // inclui a prévia leve (previa/<chave>.mp4); apagar chave inexistente no R2 não dá erro
-  await Promise.allSettled(keys.flatMap((k) => [k, `previa/${k}.mp4`]).map((k) => apagarObjeto(k)));
+  // inclui a prévia leve (previa/<chave>.mp4) e a capa (capa/<chave>.jpg); apagar chave inexistente no R2 não dá erro
+  await Promise.allSettled(
+    keys.flatMap((k) => [k, chavePrevia(k), chaveCapa(k)]).map((k) => apagarObjeto(k))
+  );
 }
 
 export async function trocarArquivo(i: {

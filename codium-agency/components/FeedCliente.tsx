@@ -14,6 +14,8 @@ export interface ItemFeed {
   versaoId: string;
   numero: number;
   url: string | null;
+  /** Só vídeo: capa (imagem parada) da miniatura; pode não existir (vídeos antigos). */
+  capaUrl?: string | null;
   /** Só carrossel: imagens em ordem (leitura + download). */
   slides?: { url: string; urlBaixar: string }[];
   /** Link que força o download do arquivo. */
@@ -355,7 +357,12 @@ export function Miniatura({
   /** Posição na grade: quando informado, entra com fade-up escalonado. */
   indice?: number;
 }) {
-  const c = useCarregada(item.expirada ? null : item.url);
+  // Vídeo na grade NÃO baixa o vídeo: só a capa (imagem leve) ou, sem capa, um bloco com play.
+  // O vídeo só carrega quando a pessoa abre o conteúdo (componente Midia).
+  const ehVideo = item.tipo === "video";
+  const [capaFalhou, setCapaFalhou] = useState(false);
+  const capa = ehVideo && !capaFalhou ? (item.capaUrl ?? null) : null;
+  const c = useCarregada(item.expirada ? null : ehVideo ? capa : item.url);
   const semArquivo = item.expirada || !item.url;
   const fade = `transition-[opacity,transform] duration-700 ease-out ${c.pronto ? "opacity-100" : "opacity-0"} motion-safe:group-hover:scale-[1.03]`;
   return (
@@ -376,19 +383,27 @@ export function Miniatura({
         <SemArquivo item={item} className="absolute inset-0" />
       ) : (
         <>
-          {!c.pronto && <span aria-hidden className="skeleton absolute inset-0" />}
-          {item.tipo !== "video" ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img {...c.img} src={item.url!} alt="" loading="lazy" className={`h-full w-full object-cover ${fade}`} />
+          {ehVideo && !capa ? (
+            <span aria-hidden className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-navy-900 to-navy-950">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 backdrop-blur">
+                <svg viewBox="0 0 12 12" className="ml-0.5 h-5 w-5 fill-white">
+                  <path d="M2.5 1.5v9l8-4.5z" />
+                </svg>
+              </span>
+            </span>
           ) : (
-            <video
-              {...c.video}
-              src={`${item.url}#t=0.1`}
-              muted
-              playsInline
-              preload="metadata"
-              className={`pointer-events-none h-full w-full object-cover ${fade}`}
-            />
+            <>
+              {!c.pronto && <span aria-hidden className="skeleton absolute inset-0" />}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                {...c.img}
+                onError={() => (ehVideo ? setCapaFalhou(true) : c.img.onError())}
+                src={ehVideo ? (capa as string) : item.url!}
+                alt=""
+                loading="lazy"
+                className={`h-full w-full object-cover ${fade}`}
+              />
+            </>
           )}
           <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-navy-950/35 to-transparent" />
         </>

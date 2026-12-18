@@ -11,6 +11,7 @@ import {
   trocarCarrossel,
 } from "@/actions/conteudos";
 import { MAX_SLIDES, MIN_SLIDES, mimePorArquivo } from "@/lib/conteudos";
+import { enviarCapa } from "@/lib/capa";
 import { dataHoraSaoPauloParaUtc, validarAgendamento, validarLegenda } from "@/lib/agendamento";
 
 /** Falha de rede = a conexão caiu no meio do envio (vale tentar de novo); outras falhas não. */
@@ -182,7 +183,8 @@ export default function ConteudoUpload({
     const j = await r.json();
     if (!r.ok) throw new Error(j.erro ?? "Não foi possível preparar o envio.");
     await enviarArquivo(j.url, arquivo, setPct);
-    const base = { clienteId, key: j.key as string, mime: mimeDe(arquivo), tamanho: arquivo.size };
+    await enviarCapa(arquivo, j.capaUrl as string | undefined);
+    const base ={ clienteId, key: j.key as string, mime: mimeDe(arquivo), tamanho: arquivo.size };
     const res = trocar
       ? await trocarArquivo({ ...base, conteudoId: conteudoId as string })
       : novaVersao
