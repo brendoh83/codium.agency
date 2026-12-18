@@ -5,6 +5,7 @@ import { chaveCapa, chavePrevia, urlLeitura } from "@/lib/r2";
 import { montarSlides } from "@/lib/slides";
 import { estadoGeral, estadoPartes, separarFeed, versaoAtual, type Conteudo, type Versao } from "@/lib/conteudos";
 import ConteudoUpload from "@/components/ConteudoUpload";
+import GerarCapas from "@/components/GerarCapas";
 import ConteudosGrade from "@/components/ConteudosGrade";
 import LinkCliente from "@/components/LinkCliente";
 import GrupoCliente from "@/components/GrupoCliente";
@@ -142,6 +143,7 @@ export default async function ConteudosClientePage({
         resultado={searchParams.ig ? { ok: searchParams.ig === "ok", msg: searchParams.msg } : null}
       />
       <ConteudoUpload clienteId={cliente.id} />
+      <GerarCapas clienteId={cliente.id} />
 
       <ConteudosGrade clienteId={cliente.id} topo={itensTopo} aprovados={itensAprovados} />
     </div>

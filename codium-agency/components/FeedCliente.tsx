@@ -360,8 +360,9 @@ export function Miniatura({
   // Vídeo na grade NÃO baixa o vídeo: só a capa (imagem leve) ou, sem capa, um bloco com play.
   // O vídeo só carrega quando a pessoa abre o conteúdo (componente Midia).
   const ehVideo = item.tipo === "video";
-  const [capaFalhou, setCapaFalhou] = useState(false);
-  const capa = ehVideo && !capaFalhou ? (item.capaUrl ?? null) : null;
+  // guarda QUAL endereço falhou: quando a capa é gerada depois (link novo), tenta de novo sem recarregar
+  const [capaFalhou, setCapaFalhou] = useState<string | null>(null);
+  const capa = ehVideo && item.capaUrl && item.capaUrl !== capaFalhou ? item.capaUrl : null;
   const c = useCarregada(item.expirada ? null : ehVideo ? capa : item.url);
   const semArquivo = item.expirada || !item.url;
   const fade = `transition-[opacity,transform] duration-700 ease-out ${c.pronto ? "opacity-100" : "opacity-0"} motion-safe:group-hover:scale-[1.03]`;
@@ -397,7 +398,7 @@ export function Miniatura({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 {...c.img}
-                onError={() => (ehVideo ? setCapaFalhou(true) : c.img.onError())}
+                onError={() => (ehVideo ? setCapaFalhou(capa) : c.img.onError())}
                 src={ehVideo ? (capa as string) : item.url!}
                 alt=""
                 loading="lazy"

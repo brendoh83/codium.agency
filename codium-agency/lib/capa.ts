@@ -5,9 +5,10 @@
 const LARGURA_MAX = 480;
 const TEMPO_MAX_MS = 10_000;
 
-export function gerarCapa(arquivo: File): Promise<Blob | null> {
+/** `fonte`: o arquivo escolhido no envio, ou um endereço do próprio site (vídeos antigos). */
+export function gerarCapa(fonte: File | string): Promise<Blob | null> {
   return new Promise((resolve) => {
-    const url = URL.createObjectURL(arquivo);
+    const url = typeof fonte === "string" ? fonte : URL.createObjectURL(fonte);
     const v = document.createElement("video");
     let fim = false;
     const terminar = (b: Blob | null) => {
@@ -16,7 +17,7 @@ export function gerarCapa(arquivo: File): Promise<Blob | null> {
       clearTimeout(limite);
       v.removeAttribute("src");
       v.load();
-      URL.revokeObjectURL(url);
+      if (typeof fonte !== "string") URL.revokeObjectURL(url);
       resolve(b);
     };
     const limite = setTimeout(() => terminar(null), TEMPO_MAX_MS);

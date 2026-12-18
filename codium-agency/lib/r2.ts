@@ -39,6 +39,21 @@ export async function apagarObjeto(key: string): Promise<void> {
   if (!r.ok) throw new Error(`R2 recusou apagar o arquivo (${r.status})`);
 }
 
+/** HEAD assinado: o objeto existe? (qualquer resposta que não seja 2xx conta como "não") */
+export async function existeObjeto(key: string): Promise<boolean> {
+  const { aws, base } = config();
+  const caminho = key.split("/").map(encodeURIComponent).join("/");
+  const r = await aws.fetch(`${base}/${caminho}`, { method: "HEAD" });
+  return r.ok;
+}
+
+/** Lê o objeto pelo servidor (sem CORS), repassando o Range que o player do navegador pedir. */
+export async function lerObjeto(key: string, range?: string | null): Promise<Response> {
+  const { aws, base } = config();
+  const caminho = key.split("/").map(encodeURIComponent).join("/");
+  return aws.fetch(`${base}/${caminho}`, { headers: range ? { Range: range } : {} });
+}
+
 export const urlUpload = (key: string) => assinar("PUT", key, 900);
 export const urlLeitura = (key: string) => assinar("GET", key, 3600);
 
@@ -57,3 +72,6 @@ export const chavePrevia = (key: string) => `previa/${key}.mp4`;
 
 /** Chave da capa (imagem parada) de um vídeo: gerada no navegador de quem sobe e enviada junto. */
 export const chaveCapa = (key: string) => `capa/${key}.jpg`;
+
+/** Marca de que não deu para tirar a capa deste vídeo (ex.: formato que o navegador não abre): não tenta de novo. */
+export const chaveCapaFalha = (key: string) => `capa/${key}.falhou`;
